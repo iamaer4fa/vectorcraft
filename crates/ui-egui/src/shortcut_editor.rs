@@ -1556,8 +1556,18 @@ pub(crate) fn coreldraw_profile_overrides() -> Overrides {
         ("tool:polygon", "Y"),
         ("tool:type", "T"),
         ("tool:zoom", "Z"),
+        ("view.zoomIn", "F2"),
+        ("view.zoomOut", "F3"),
+        ("view.fitAll", "F4"),
     ] {
         let _ = overrides.insert(key, vec![text.to_string()]);
+    }
+    // On non-macOS the keymap carries F2/F3/F4 as Cut/Copy/Paste aliases. Replacing
+    // those edit bindings with their primary keys keeps the aliases from also firing.
+    if !crate::keymap::platform().is_mac() {
+        let _ = overrides.insert("edit.cut", vec!["Ctrl+X".to_string()]);
+        let _ = overrides.insert("edit.copy", vec!["Ctrl+C".to_string()]);
+        let _ = overrides.insert("edit.paste", vec!["Ctrl+V".to_string()]);
     }
     overrides
 }

@@ -978,6 +978,14 @@ mod tests {
         let profile = crate::shortcut_editor::coreldraw_profile_overrides();
         assert_eq!(profile.get("tool:selection").unwrap(), ["V"]);
         assert_eq!(profile.get("tool:rectangle").unwrap(), ["M"]);
+        assert_eq!(profile.get("view.zoomIn").unwrap(), ["F2"]);
+        assert_eq!(profile.get("view.zoomOut").unwrap(), ["F3"]);
+        assert_eq!(profile.get("view.fitAll").unwrap(), ["F4"]);
+        if !crate::keymap::platform().is_mac() {
+            assert_eq!(profile.get("edit.cut").unwrap(), ["Ctrl+X"]);
+            assert_eq!(profile.get("edit.copy").unwrap(), ["Ctrl+C"]);
+            assert_eq!(profile.get("edit.paste").unwrap(), ["Ctrl+V"]);
+        }
         assert!(app.ui.control_bar);
         assert!(app.ui.view.rulers);
         assert!(app.ui.toolbar_advanced);

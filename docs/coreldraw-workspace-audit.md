@@ -144,5 +144,10 @@ Entering `CorelDRAW-Compatible` activates a dedicated shortcut set containing ex
 - Polygon: Y
 - Type: T
 - Zoom: Z
+- Zoom In: F2
+- Zoom Out: F3
+- Fit All in Window: F4
+
+On non-macOS systems, Cut/Copy/Paste keep their primary Ctrl+X/C/V bindings while the F2/F3/F4 aliases remain available to the view commands.
 
 Leaving CorelDRAW-Compatible restores the shortcut set that was active before entry. Switching workspaces does not rewrite the default shortcut set. The existing keymap preserves text-field typing behavior and canvas/system shortcut scopes. The existing `shortcuts.conflicts` engine is used to report conflicts after activation where a drawn keymap is available.

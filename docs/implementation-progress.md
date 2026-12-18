@@ -10,3 +10,5 @@
 - Phase 4: added a Corel-compatible toolbox slot order to the existing Tools rail. It reuses existing tool IDs and behavior, adds familiar tooltip/card aliases for exact mappings, and leaves Corel-Custom unsupported tools out of the rail.
 
 - Phase 5: added automatic activation/restoration of a dedicated Corel-compatible shortcut profile. Existing tool commands are remapped only in that profile; the default profile is restored on exit and existing keymap conflict/focus handling remains in use.
+
+- Fixed the Phase 5 view bindings: F2 zooms in, F3 zooms out, and F4 fits all objects. Non-macOS Cut/Copy/Paste aliases are kept on Ctrl+X/C/V so they do not conflict with the F keys.
