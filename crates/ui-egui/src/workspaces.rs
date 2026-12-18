@@ -226,6 +226,8 @@ impl Workspaces {
 pub const ESSENTIALS: &str = "Essentials";
 /// Touch workspace (Window → Workspace → Touch; Preferences › Devices › Enable Touch Workspace).
 pub const TOUCH: &str = "Touch";
+/// Phase 1 CorelDRAW-compatible workspace name.
+pub const CORELDRAW_COMPATIBLE: &str = "CorelDRAW-Compatible";
 /// The id of [`ESSENTIALS`].
 const ESSENTIALS_ID: &str = "essentials";
 
@@ -260,6 +262,7 @@ pub fn builtins() -> Vec<Builtin> {
     };
     vec![
         w(ESSENTIALS, &[], &|_| {}),
+        w(CORELDRAW_COMPATIBLE, &[], &|_| {}),
         w("Essentials Classic", &["color"], &|x| {
             x.control_bar = true;
             x.toolbar_advanced = true;
@@ -930,6 +933,22 @@ mod tests {
 
     fn app() -> VectorcraftApp {
         VectorcraftApp::new(vectorcraft_engine::Session::new(), crate::Services::default())
+    }
+
+    #[test]
+    fn phase1_workspace_switches_both_directions_without_changing_dock_layout() {
+        let mut app = app();
+        let dock = app.ui.dock_workspace.clone();
+
+        switch(&mut app, ESSENTIALS).unwrap();
+        assert_eq!(current_name(&app.ui), ESSENTIALS);
+        switch(&mut app, CORELDRAW_COMPATIBLE).unwrap();
+        assert_eq!(current_name(&app.ui), CORELDRAW_COMPATIBLE);
+        assert_eq!(app.ui.dock_workspace, dock);
+
+        switch(&mut app, ESSENTIALS).unwrap();
+        assert_eq!(current_name(&app.ui), ESSENTIALS);
+        assert_eq!(app.ui.dock_workspace, dock);
     }
 
     #[test]
