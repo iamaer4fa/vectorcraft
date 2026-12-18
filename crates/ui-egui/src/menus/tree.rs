@@ -23,8 +23,10 @@ pub fn menu_tree() -> Vec<(&'static str, Vec<Node>)> {
 }
 
 /// The names the menus list as rows of their own after their fixed rows.
-#[derive(Default, Hash)]
+#[derive(Hash)]
 pub struct Listed {
+    /// The active workspace whose menu organization is shown.
+    pub current_workspace: String,
     /// Window › Workspace: the saved workspaces.
     pub workspaces: Vec<String>,
     /// Window › Toolbars: the toolbars made with New Toolbar.
@@ -35,10 +37,23 @@ pub struct Listed {
     pub recent_fonts: Vec<String>,
 }
 
+impl Default for Listed {
+    fn default() -> Self {
+        Self {
+            current_workspace: crate::workspaces::ESSENTIALS.to_string(),
+            workspaces: Vec::new(),
+            toolbars: Vec::new(),
+            svg_filters: Vec::new(),
+            recent_fonts: Vec::new(),
+        }
+    }
+}
+
 impl Listed {
     /// The names `app` holds now.
     pub fn of(app: &crate::VectorcraftApp) -> Listed {
         Listed {
+            current_workspace: crate::workspaces::current_name(&app.ui).to_string(),
             workspaces: app.ui.workspaces.set.saved.iter().map(|w| w.name.clone()).collect(),
             toolbars: app.ui.custom_toolbars.iter().map(|b| b.name.clone()).collect(),
             svg_filters: app.session.active().map(|st| crate::dialogs::svg_filter::own_names(&st.doc.svg_filters)).unwrap_or_default(),
@@ -50,7 +65,90 @@ impl Listed {
 pub fn menu_tree_named(english_names: bool, listed: &Listed) -> Vec<(&'static str, Vec<Node>)> {
     let mut tree = built_in_tree(english_names, listed);
     crate::dialogs::plugin::place_commands(&mut tree);
+    if listed.current_workspace == crate::workspaces::CORELDRAW_COMPATIBLE {
+        tree = coreldraw_menu_tree(tree, listed);
+    }
     tree
+}
+
+/// A Phase 3 CorelDRAW-style organization of commands that already exist in VectorCraft.
+/// Unsupported menu groups are omitted rather than represented by fake commands.
+fn coreldraw_menu_tree(mut standard: Vec<(&'static str, Vec<Node>)>, listed: &Listed) -> Vec<(&'static str, Vec<Node>)> {
+    fn take(standard: &mut Vec<(&'static str, Vec<Node>)>, title: &str) -> Vec<Node> {
+        standard.iter().position(|(name, _)| *name == title).map(|index| standard.remove(index).1).unwrap_or_default()
+    }
+
+    let app_menu = take(&mut standard, "VectorCraft");
+    let file = take(&mut standard, "File");
+    let edit = take(&mut standard, "Edit");
+    let object = take(&mut standard, "Object");
+    let effects = take(&mut standard, "Effect");
+    let view = take(&mut standard, "View");
+    let text = take(&mut standard, "Type");
+    let window = take(&mut standard, "Window");
+    let help = take(&mut standard, "Help");
+
+    let layout = vec![
+        c("Document Setup…", "file.documentSetup"),
+        cp("Artboards", "window.panel", json!({"panel": "artboards", "toggle": true})),
+        c("Convert to Artboards", "artboard.convertToArtboards"),
+        c("Rearrange All Artboards…", "artboard.rearrange"),
+        Sep,
+        c("Show Rulers", "view.rulers"),
+        c("Show Grid", "view.grid"),
+        c("Snap to Grid", "view.snapToGrid"),
+        c("Lock Guides", "view.guides.lock"),
+        c("Make Guides", "view.guides.make"),
+        c("Release Guides", "view.guides.release"),
+    ];
+
+    let bitmaps = vec![
+        c("Crop Image", "ui.cropImage"),
+        c("Rasterize…", "object.rasterize"),
+        c("Edit Original", "links.editOriginal"),
+        cp("Image Trace", "window.panel", json!({"panel": "imageTrace", "toggle": true})),
+    ];
+
+    let tools = vec![
+        c("Tools", "window.toolbar"),
+        sub("Toolbars", crate::custom_toolbars::menu_items(&listed.toolbars)),
+        Sep,
+        c("Control", "window.control"),
+        cp("Properties", "window.panel", json!({"panel": "properties", "toggle": true})),
+        c("Keyboard Shortcuts…", "edit.keyboardShortcuts"),
+        c("Preferences…", "edit.preferences").platforms(not_mac()),
+    ];
+
+    let mut corel = Vec::new();
+    if !app_menu.is_empty() {
+        corel.push(("VectorCraft", app_menu));
+    }
+    if !file.is_empty() {
+        corel.push(("File", file));
+    }
+    if !edit.is_empty() {
+        corel.push(("Edit", edit));
+    }
+    corel.push(("View", view));
+    corel.push(("Layout", layout));
+    if !object.is_empty() {
+        corel.push(("Object", object));
+    }
+    if !effects.is_empty() {
+        corel.push(("Effects", effects));
+    }
+    corel.push(("Bitmaps", bitmaps));
+    if !text.is_empty() {
+        corel.push(("Text", text));
+    }
+    corel.push(("Tools", tools));
+    if !window.is_empty() {
+        corel.push(("Window", window));
+    }
+    if !help.is_empty() {
+        corel.push(("Help", help));
+    }
+    corel
 }
 
 /// The menus with each plug-in command in its plug-in's submenu, before

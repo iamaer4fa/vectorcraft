@@ -262,7 +262,13 @@ pub fn builtins() -> Vec<Builtin> {
     };
     vec![
         w(ESSENTIALS, &[], &|_| {}),
-        w(CORELDRAW_COMPATIBLE, &[], &|_| {}),
+        w(CORELDRAW_COMPATIBLE, &["properties"], &|x| {
+            x.control_bar = true;
+            x.rulers = true;
+            x.toolbar_advanced = true;
+            x.task_bar = false;
+        })
+        .double_tools(),
         w("Essentials Classic", &["color"], &|x| {
             x.control_bar = true;
             x.toolbar_advanced = true;
@@ -936,19 +942,41 @@ mod tests {
     }
 
     #[test]
-    fn phase1_workspace_switches_both_directions_without_changing_dock_layout() {
+    fn coreldraw_workspace_switches_both_directions_and_changes_layout() {
         let mut app = app();
-        let dock = app.ui.dock_workspace.clone();
+        let essentials_dock = app.ui.dock_workspace.clone();
 
         switch(&mut app, ESSENTIALS).unwrap();
         assert_eq!(current_name(&app.ui), ESSENTIALS);
+        assert!(!app.ui.control_bar);
+        assert!(!app.ui.view.rulers);
+        assert!(!app.ui.toolbar_advanced);
+        assert_eq!(app.ui.open_panel, None);
         switch(&mut app, CORELDRAW_COMPATIBLE).unwrap();
         assert_eq!(current_name(&app.ui), CORELDRAW_COMPATIBLE);
-        assert_eq!(app.ui.dock_workspace, dock);
+        assert!(app.ui.control_bar);
+        assert!(app.ui.view.rulers);
+        assert!(app.ui.toolbar_advanced);
+        assert_eq!(app.ui.open_panel, None);
+        assert_ne!(app.ui.dock_workspace, essentials_dock);
+        assert!(front(&app.ui, "properties"));
+        app.ui.control_bar = false;
+        app.ui.view.rulers = false;
+        app.ui.open_panel = None;
+        reset(&mut app);
+        assert!(app.ui.control_bar);
+        assert!(app.ui.view.rulers);
+        assert!(app.ui.toolbar_advanced);
+        assert_eq!(app.ui.open_panel, None);
+        assert_ne!(app.ui.dock_workspace, essentials_dock);
 
         switch(&mut app, ESSENTIALS).unwrap();
         assert_eq!(current_name(&app.ui), ESSENTIALS);
-        assert_eq!(app.ui.dock_workspace, dock);
+        assert_eq!(app.ui.dock_workspace, essentials_dock);
+        assert!(!app.ui.control_bar);
+        assert!(!app.ui.view.rulers);
+        assert!(!app.ui.toolbar_advanced);
+        assert_eq!(app.ui.open_panel, None);
     }
 
     #[test]
@@ -1405,14 +1433,17 @@ mod tests {
     #[test]
     fn all_requested_workspaces_exist() {
         let ui = UiState::default();
-        for n in ["Essentials", "Essentials Classic", "Painting", "Typography", "Layout", "Tracing", "Web", "Automation", TOUCH] {
+        for n in
+            ["Essentials", "Essentials Classic", "CorelDRAW-Compatible", "Painting", "Typography", "Layout", "Tracing", "Web", "Automation", TOUCH]
+        {
             assert!(find(&ui, n).is_some(), "{n}");
         }
     }
 
-    /// Painting lays the Tools panel out in two columns and Window › Toolbars › Double Column reads
-    /// checked; every other built-in workspace has one column. Switching back to Essentials brings
-    /// back its own column count, as it was left, and Reset Painting gives two columns again.
+    /// CorelDRAW-Compatible and Painting lay the Tools panel out in two columns and Window ›
+    /// Toolbars › Double Column reads checked; every other built-in workspace has one column.
+    /// Switching back to Essentials brings back its own column count, as it was left, and Reset
+    /// Painting gives two columns again.
     #[test]
     fn painting_shows_tools_in_two_columns_and_essentials_keeps_its_own() {
         let steps = |app: &VectorcraftApp| {
@@ -1423,9 +1454,9 @@ mod tests {
         assert_eq!((steps(&app), double(&app)), (Some(1), Some(false)), "Essentials starts with one column");
         for b in builtins() {
             switch(&mut app, b.name).unwrap();
-            let painting = b.name == "Painting";
-            assert_eq!(steps(&app), Some(if painting { 2 } else { 1 }), "{}", b.name);
-            assert_eq!(double(&app), Some(painting), "Double Column in {}", b.name);
+            let double_tools = matches!(b.name, "CorelDRAW-Compatible" | "Painting");
+            assert_eq!(steps(&app), Some(if double_tools { 2 } else { 1 }), "{}", b.name);
+            assert_eq!(double(&app), Some(double_tools), "Double Column in {}", b.name);
         }
         switch(&mut app, ESSENTIALS).unwrap();
         assert_eq!((steps(&app), double(&app)), (Some(1), Some(false)), "Essentials has one column again");

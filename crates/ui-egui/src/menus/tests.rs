@@ -37,6 +37,36 @@ fn separators(nodes: &[Node]) -> Vec<usize> {
     nodes.iter().enumerate().filter(|(_, n)| matches!(n, Node::Separator)).map(|(i, _)| i).collect()
 }
 
+#[test]
+fn coreldraw_menu_tree_reuses_registered_commands_and_omits_table() {
+    let listed = Listed { current_workspace: crate::workspaces::CORELDRAW_COMPATIBLE.to_string(), ..Listed::default() };
+    let tree = menu_tree_named(true, &listed);
+    let titles: Vec<&str> = tree.iter().map(|(title, _)| *title).collect();
+    assert!(titles.contains(&"File"));
+    assert!(titles.contains(&"Edit"));
+    assert!(titles.contains(&"View"));
+    assert!(titles.contains(&"Layout"));
+    assert!(titles.contains(&"Object"));
+    assert!(titles.contains(&"Effects"));
+    assert!(titles.contains(&"Bitmaps"));
+    assert!(titles.contains(&"Text"));
+    assert!(titles.contains(&"Tools"));
+    assert!(titles.contains(&"Window"));
+    assert!(titles.contains(&"Help"));
+    assert!(!titles.contains(&"Table"), "Table is omitted until real table commands exist");
+
+    let bitmaps = tree.iter().find(|(title, _)| *title == "Bitmaps").map(|(_, nodes)| nodes.as_slice()).unwrap_or(&[]);
+    let ids: Vec<&str> = command_rows(bitmaps).into_iter().map(|(_, id, _)| id).collect();
+    assert_eq!(ids, ["ui.cropImage", "object.rasterize", "links.editOriginal", "window.panel"]);
+
+    let default_titles: Vec<&str> = menu_tree_named(true, &Listed::default()).iter().map(|(title, _)| *title).collect();
+    assert!(default_titles.contains(&"VectorCraft"));
+    assert!(!default_titles.contains(&"Layout"));
+    assert!(!default_titles.contains(&"Effects"));
+    assert!(!default_titles.contains(&"Bitmaps"));
+    assert!(!default_titles.contains(&"Tools"));
+}
+
 /// The label the built bar shows for `id`, with the step-naming wording (Undo Move) applied.
 fn shown_label(app: &mut VectorcraftApp, id: &str) -> Option<String> {
     let ctx = crate::testing::ui_context();
