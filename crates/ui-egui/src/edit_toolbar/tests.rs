@@ -218,7 +218,7 @@ fn polygonal_lasso_is_in_the_lasso_flyout() {
     assert_eq!((&rows[0]["group"], &rows[0]["shortcut"]), (&json!("Tools"), &Value::Null));
     let info = vectorcraft_tools::tool_info(id).expect("catalogued");
     assert_eq!((info.label, info.shortcut), ("Polygonal Lasso Tool", None));
-    assert_eq!(crate::toolbar::tip(&ctx, info), "Polygonal Lasso Tool");
+    assert_eq!(crate::toolbar::tip(&ctx, info, false), "Polygonal Lasso Tool");
     app.run("tool.select", json!({"tool": id})).unwrap();
     assert_eq!(app.session.tool_id(), id);
     let shown = slot_of(&app, id).map(|i| crate::toolbar::shown_tool(&app, &slots(&app)[i]));
@@ -319,7 +319,7 @@ fn smart_pen_is_in_the_pen_flyout() {
     assert_eq!((&rows[0]["group"], &rows[0]["shortcut"]), (&json!("Tools"), &Value::Null));
     let info = vectorcraft_tools::tool_info(id).expect("catalogued");
     assert_eq!((info.label, info.shortcut), ("Smart Pen Tool", None));
-    assert_eq!(crate::toolbar::tip(&ctx, info), "Smart Pen Tool");
+    assert_eq!(crate::toolbar::tip(&ctx, info, false), "Smart Pen Tool");
     app.run("tool.select", json!({"tool": id})).unwrap();
     assert_eq!(app.session.tool_id(), id);
     let shown = slot_of(&app, id).map(|i| crate::toolbar::shown_tool(&app, &slots(&app)[i]));

@@ -960,6 +960,12 @@ mod tests {
         assert_eq!(app.ui.open_panel, None);
         assert_ne!(app.ui.dock_workspace, essentials_dock);
         assert!(front(&app.ui, "properties"));
+        let corel_tools: Vec<&str> = crate::toolbar::slots(&app).into_iter().flat_map(|(_, tools)| tools).collect();
+        for tool in ["selection", "directSelection", "pencil", "pen", "rectangle", "ellipse", "polygon", "type", "zoom"] {
+            assert!(corel_tools.contains(&tool), "{tool} must be available in the CorelDRAW-compatible toolbox");
+        }
+        assert_eq!(crate::toolbar::coreldraw_tool_label("selection"), Some("Pick Tool"));
+        assert_eq!(crate::toolbar::coreldraw_tool_label("pen"), Some("Bezier Tool"));
         app.ui.control_bar = false;
         app.ui.view.rulers = false;
         app.ui.open_panel = None;

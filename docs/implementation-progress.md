@@ -6,3 +6,5 @@
 - Phase 2: gave the CorelDRAW-Compatible workspace a distinct layout using existing infrastructure: a double-column Tools rail, rulers, Control bar/property-bar area, advanced toolbar mode, hidden Contextual Task Bar, and Properties-first right dock. Essentials and its layout remain unchanged.
 
 - Phase 3: added a workspace-conditional Corel-style menu organization that reuses existing registered commands. The Table menu is omitted until real table operations exist, and the VectorCraft Default menu tree remains unchanged.
+
+- Phase 4: added a Corel-compatible toolbox slot order to the existing Tools rail. It reuses existing tool IDs and behavior, adds familiar tooltip/card aliases for exact mappings, and leaves Corel-Custom unsupported tools out of the rail.

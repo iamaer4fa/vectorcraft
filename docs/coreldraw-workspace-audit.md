@@ -104,6 +104,7 @@ The CorelDRAW entry is a workspace-layout configuration, not a duplicate impleme
 - `cargo test -p vectorcraft-ui-egui 'workspaces::tests::coreldraw_workspace_switches_both_directions_and_changes_layout'`: passed
 - `cargo test -p vectorcraft-ui-egui 'workspaces::tests::painting_shows_tools_in_two_columns_and_essentials_keeps_its_own'`: passed
 - `cargo test -p vectorcraft-ui-egui 'menus::tests::coreldraw_menu_tree_reuses_registered_commands_and_omits_table'`: passed
+- `cargo test -p vectorcraft-ui-egui 'edit_toolbar::tests'`: 42 passed
 - `cargo test -p vectorcraft-ui-egui 'workspaces::tests::save_apply_round_trip'`: passed
 - Full application restart/visual smoke test: not run in this audit
 
@@ -123,3 +124,9 @@ When `CorelDRAW-Compatible` is active, the menu tree uses the existing command m
 - Table is omitted because no real table command implementation is present
 
 The default workspace keeps the original VectorCraft menu titles and tree. Workspace selection remains the only trigger: `Listed::of` carries the active workspace name into menu-tree construction, and the menu model rebuild already includes the active workspace name in its state key.
+
+## Phase 4 toolbox audit
+
+When `CorelDRAW-Compatible` is active, the existing Tools rail uses a workspace-specific slot order. It includes existing Pick/Selection, Shape/Direct Selection, Freehand/Pencil, Bezier/Pen, Rectangle, Ellipse, Polygon, Text/Type, Zoom, Hand, and existing shape/fill/paint tools in real flyout groups.
+
+The aliases are tooltip/card labels only. They do not replace tool IDs, shortcuts, icons, or engine behavior. CorelDRAW-specific labels are not applied to unsupported tools. In particular, no fake Crop or Interactive Fill tool is added; those operations remain absent from the Corel toolbox unless a real existing tool is mapped.

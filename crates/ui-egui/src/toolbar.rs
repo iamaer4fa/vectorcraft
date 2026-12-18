@@ -212,18 +212,54 @@ pub const BASIC: &[(&str, &[&[&str]])] = &[
     ("Color", &[&["gradient", "mesh"], &["eyedropper", "measure"]]),
 ];
 
+/// The CorelDRAW-compatible Tools rail. Every id is an existing tool; unsupported
+/// CorelDRAW tools are deliberately omitted.
+pub(crate) const CORELDRAW_SLOTS: &[&[&str]] = &[
+    &["selection"],
+    &["directSelection", "groupSelection", "selectByPath"],
+    &["pencil", "shaper", "smooth", "pathEraser"],
+    &["pen", "addAnchor", "deleteAnchor", "anchorPoint", "quickPen"],
+    &["rectangle", "roundedRectangle", "lineSegment", "arc", "threePointArc", "star"],
+    &["ellipse", "circle", "curvatureCircle"],
+    &["polygon", "spiral", "rectangularGrid", "polarGrid"],
+    &["type", "areaType", "typeOnPath", "touchType"],
+    &["zoom"],
+    &["hand", "rotateView"],
+    &["livePaintBucket", "fillArea", "shapeBuilder"],
+    &["gradient", "mesh", "eyedropper"],
+];
+
+/// A familiar label for an existing tool in the CorelDRAW-compatible workspace.
+pub(crate) fn coreldraw_tool_label(id: &str) -> Option<&'static str> {
+    match id {
+        "selection" => Some("Pick Tool"),
+        "directSelection" => Some("Shape Tool"),
+        "pencil" => Some("Freehand Tool"),
+        "pen" => Some("Bezier Tool"),
+        "rectangle" => Some("Rectangle Tool"),
+        "ellipse" => Some("Ellipse Tool"),
+        "polygon" => Some("Polygon Tool"),
+        "type" => Some("Text Tool"),
+        "zoom" => Some("Zoom Tool"),
+        _ => None,
+    }
+}
+
 /// A tool's name with the key that picks it in the window of `ctx`, as its button's tip shows it.
-pub(crate) fn tip(ctx: &egui::Context, t: &ToolInfo) -> String {
+pub(crate) fn tip(ctx: &egui::Context, t: &ToolInfo, coreldraw: bool) -> String {
+    let label = if coreldraw { coreldraw_tool_label(t.id).unwrap_or(t.label) } else { t.label };
     match commands::chord(ctx, &CommandRef::new(format!("tool:{}", t.id))) {
-        Some(chord) => format!("{} ({})", tl!(t.label), chord.display(crate::keymap::platform())),
-        None => tl!(t.label).to_string(),
+        Some(chord) => format!("{} ({})", tl!(label), chord.display(crate::keymap::platform())),
+        None => tl!(label).to_string(),
     }
 }
 
 /// Slots of the current layout, as Edit Toolbar left it: (category label for the first slot of a
 /// category, tool ids).
 pub(crate) fn slots(app: &VectorcraftApp) -> Vec<(Option<&'static str>, Vec<&'static str>)> {
-    if let Some(edited) = crate::edit_toolbar::edited_slots(app) {
+    if crate::workspaces::is_current(&app.ui, crate::workspaces::CORELDRAW_COMPATIBLE) {
+        CORELDRAW_SLOTS.iter().enumerate().map(|(i, s)| (if i == 0 { Some("Tools") } else { None }, s.to_vec())).collect()
+    } else if let Some(edited) = crate::edit_toolbar::edited_slots(app) {
         edited
     } else if app.ui.toolbar_advanced {
         TOOL_GROUPS.iter().map(|g| (None, g.iter().map(|t| t.id).collect())).collect()

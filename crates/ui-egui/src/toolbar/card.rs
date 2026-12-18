@@ -29,6 +29,8 @@ pub(crate) struct Cards {
     animated_zoom: bool,
     /// User Interface › Tool Icons: the set the card's icon comes from.
     tool_icons: icons::ToolIcons,
+    /// Use familiar names for tools that exist in the CorelDRAW-compatible workspace.
+    coreldraw: bool,
 }
 
 impl Cards {
@@ -40,6 +42,7 @@ impl Cards {
             on: prefs.show_tool_cards && prefs.show_tool_tips,
             animated_zoom: crate::canvas::animated_zoom(prefs),
             tool_icons: icons::ToolIcons::of(prefs),
+            coreldraw: crate::workspaces::is_current(&app.ui, crate::workspaces::CORELDRAW_COMPATIBLE),
         }
     }
 }
@@ -53,15 +56,15 @@ impl ToolTips<String> for Cards {
         if let Some(info) = tool_info(tool)
             && let Some(description) = tool_description(info.id)
         {
-            card(ui, info, description, self.animated_zoom, self.tool_icons);
+            card(ui, info, description, self.animated_zoom, self.tool_icons, self.coreldraw);
         }
     }
 }
 
 /// The card: icon (from `tool_icons`), name and shortcut; what the tool does; one line per action of its hint, its
 /// keys in bold. Every line wraps inside the card's width, long translated names included.
-fn card(ui: &mut Ui, tool: &ToolInfo, description: &'static str, animated_zoom: bool, tool_icons: icons::ToolIcons) {
-    let name = super::tip(ui.ctx(), tool);
+fn card(ui: &mut Ui, tool: &ToolInfo, description: &'static str, animated_zoom: bool, tool_icons: icons::ToolIcons, coreldraw: bool) {
+    let name = super::tip(ui.ctx(), tool, coreldraw);
     Row::new().show(ui, |ui, _| {
         Icon::new(IconSpec::svg(IconId::new(tool_icons.tool_icon(tool.icon)))).show(ui);
         Text::new(name.clone()).role(TypeRole::BodyStrong).show(ui);
