@@ -781,6 +781,7 @@ impl VectorcraftApp {
         prefs_dialog::apply_prefs_resets(self);
         // Interface state loaded or merged from another window this frame brings its workspace's units.
         crate::workspaces::sync_units(self);
+        crate::workspaces::sync_shortcut_profile(self);
     }
 
     /// The canvas panel's body: the document tabs, then the canvas (a pane for each document while

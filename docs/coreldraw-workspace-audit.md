@@ -130,3 +130,19 @@ The default workspace keeps the original VectorCraft menu titles and tree. Works
 When `CorelDRAW-Compatible` is active, the existing Tools rail uses a workspace-specific slot order. It includes existing Pick/Selection, Shape/Direct Selection, Freehand/Pencil, Bezier/Pen, Rectangle, Ellipse, Polygon, Text/Type, Zoom, Hand, and existing shape/fill/paint tools in real flyout groups.
 
 The aliases are tooltip/card labels only. They do not replace tool IDs, shortcuts, icons, or engine behavior. CorelDRAW-specific labels are not applied to unsupported tools. In particular, no fake Crop or Interactive Fill tool is added; those operations remain absent from the Corel toolbox unless a real existing tool is mapped.
+
+## Phase 5 shortcut audit
+
+Entering `CorelDRAW-Compatible` activates a dedicated shortcut set containing existing tool command bindings:
+
+- Selection: V
+- Direct Selection: A
+- Pencil: N
+- Pen: P
+- Rectangle: M
+- Ellipse: L
+- Polygon: Y
+- Type: T
+- Zoom: Z
+
+Leaving CorelDRAW-Compatible restores the shortcut set that was active before entry. Switching workspaces does not rewrite the default shortcut set. The existing keymap preserves text-field typing behavior and canvas/system shortcut scopes. The existing `shortcuts.conflicts` engine is used to report conflicts after activation where a drawn keymap is available.

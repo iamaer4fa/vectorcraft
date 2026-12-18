@@ -436,6 +436,18 @@ pub fn sync_units(app: &mut VectorcraftApp) {
     app.session.unit_overrides = app.ui.workspace_units;
 }
 
+/// Keep the shortcut profile aligned with the current workspace after switching or loading state.
+pub fn sync_shortcut_profile(app: &mut VectorcraftApp) {
+    let active = app.ui.shortcut_sets.active_name(&crate::shortcut_editor::BUILTINS).to_string();
+    if is_current(&app.ui, CORELDRAW_COMPATIBLE) {
+        if active != crate::shortcut_editor::CORELDRAW_PROFILE {
+            let _ = crate::shortcut_editor::activate_coreldraw_profile(app);
+        }
+    } else if active == crate::shortcut_editor::CORELDRAW_PROFILE {
+        let _ = crate::shortcut_editor::restore_default_shortcut_profile(app);
+    }
+}
+
 /// Apply a record's flags and units (brightness, prefs, shortcuts and the panel layout untouched).
 fn apply_record(ui: &mut UiState, w: &WorkspaceRecord) {
     ui.control_bar = w.control_bar;
@@ -485,9 +497,17 @@ fn refusal(e: WorkspaceError, name: &str) -> String {
 
 /// Switch to workspace `key` as it was left (its changes since it was saved), else as saved.
 pub fn switch(app: &mut VectorcraftApp, key: &str) -> Result<String, String> {
+    let (id, name) = find(&app.ui, key)
+        .map(|w| (w.id.clone(), w.name.clone()))
+        .ok_or_else(|| format!("unknown workspace (one of {})", names(&app.ui).join(", ")))?;
+    let current = app.ui.workspaces.set.current.clone();
+    let corel_id = find(&app.ui, CORELDRAW_COMPATIBLE).map(|w| w.id.clone());
+    if corel_id.as_ref() == Some(&id) && corel_id.as_ref() != Some(&current) {
+        crate::shortcut_editor::activate_coreldraw_profile(app).map_err(|e| format!("couldn't activate CorelDRAW-compatible shortcuts: {e}"))?;
+    } else if corel_id.as_ref() == Some(&current) && corel_id.as_ref() != Some(&id) {
+        crate::shortcut_editor::restore_default_shortcut_profile(app).map_err(|e| format!("couldn't restore workspace shortcuts: {e}"))?;
+    }
     let ui = &mut app.ui;
-    let (id, name) =
-        find(ui, key).map(|w| (w.id.clone(), w.name.clone())).ok_or_else(|| format!("unknown workspace (one of {})", names(ui).join(", ")))?;
     let current = ui.workspaces.set.current.clone();
     let left = record(ui);
     ui.workspaces.remember(&current, left);
@@ -954,6 +974,10 @@ mod tests {
         assert_eq!(app.ui.open_panel, None);
         switch(&mut app, CORELDRAW_COMPATIBLE).unwrap();
         assert_eq!(current_name(&app.ui), CORELDRAW_COMPATIBLE);
+        assert_eq!(app.ui.shortcut_sets.active_name(&crate::shortcut_editor::BUILTINS), crate::shortcut_editor::CORELDRAW_PROFILE);
+        let profile = crate::shortcut_editor::coreldraw_profile_overrides();
+        assert_eq!(profile.get("tool:selection").unwrap(), ["V"]);
+        assert_eq!(profile.get("tool:rectangle").unwrap(), ["M"]);
         assert!(app.ui.control_bar);
         assert!(app.ui.view.rulers);
         assert!(app.ui.toolbar_advanced);
@@ -978,6 +1002,7 @@ mod tests {
 
         switch(&mut app, ESSENTIALS).unwrap();
         assert_eq!(current_name(&app.ui), ESSENTIALS);
+        assert_eq!(app.ui.shortcut_sets.active_name(&crate::shortcut_editor::BUILTINS), crate::shortcut_editor::PRESETS[0]);
         assert_eq!(app.ui.dock_workspace, essentials_dock);
         assert!(!app.ui.control_bar);
         assert!(!app.ui.view.rulers);

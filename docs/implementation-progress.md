@@ -8,3 +8,5 @@
 - Phase 3: added a workspace-conditional Corel-style menu organization that reuses existing registered commands. The Table menu is omitted until real table operations exist, and the VectorCraft Default menu tree remains unchanged.
 
 - Phase 4: added a Corel-compatible toolbox slot order to the existing Tools rail. It reuses existing tool IDs and behavior, adds familiar tooltip/card aliases for exact mappings, and leaves Corel-Custom unsupported tools out of the rail.
+
+- Phase 5: added automatic activation/restoration of a dedicated Corel-compatible shortcut profile. Existing tool commands are remapped only in that profile; the default profile is restored on exit and existing keymap conflict/focus handling remains in use.

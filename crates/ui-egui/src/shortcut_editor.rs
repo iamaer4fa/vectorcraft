@@ -30,6 +30,7 @@ use crate::{VectorcraftApp, menus};
 
 pub const PRESETS: &[&str] = &["VectorCraft Defaults", "Classic Defaults"];
 pub const CUSTOM: &str = "Custom";
+pub(crate) const CORELDRAW_PROFILE: &str = "CorelDRAW-Compatible";
 /// Set names earlier versions saved: (old name, current name).
 pub const LEGACY_PRESETS: &[(&str, &str)] = &[("Illustrator Defaults", "Classic Defaults")]; // brand-ok: legacy preference value
 
@@ -1540,6 +1541,49 @@ fn pin_zoom(overrides: &mut Overrides, snapshot: &Snapshot) -> stored::ZoomPin {
         command.key() != command.id || defs.iter().find(|d| d.command.key() == command.key()).is_some_and(|d| d.scope.is_app())
     };
     stored::pin_zoom_primary(overrides, p, &is_app)
+}
+
+/// The workspace-specific tool bindings used by the CorelDRAW-compatible shortcut profile.
+pub(crate) fn coreldraw_profile_overrides() -> Overrides {
+    let mut overrides = Overrides::new();
+    for (key, text) in [
+        ("tool:selection", "V"),
+        ("tool:directSelection", "A"),
+        ("tool:pencil", "N"),
+        ("tool:pen", "P"),
+        ("tool:rectangle", "M"),
+        ("tool:ellipse", "L"),
+        ("tool:polygon", "Y"),
+        ("tool:type", "T"),
+        ("tool:zoom", "Z"),
+    ] {
+        let _ = overrides.insert(key, vec![text.to_string()]);
+    }
+    overrides
+}
+
+/// Enter the dedicated shortcut profile for the CorelDRAW-compatible workspace.
+pub(crate) fn activate_coreldraw_profile(app: &mut VectorcraftApp) -> Result<(), String> {
+    if app.ui.shortcut_sets.active_name(&BUILTINS) != CORELDRAW_PROFILE {
+        app.ui.coreldraw_shortcut_restore = Some(app.ui.shortcut_sets.active_name(&BUILTINS).to_string());
+    }
+    app.ui.shortcut_sets.save_as(CORELDRAW_PROFILE, coreldraw_profile_overrides(), &BUILTINS).map_err(|e| e.to_string())?;
+    use_active_set(app);
+    if let Ok(found) = conflicts(app)
+        && found.as_array().is_some_and(|rows| !rows.is_empty())
+    {
+        app.status("The CorelDRAW-compatible shortcut profile has conflicting shortcuts");
+    }
+    Ok(())
+}
+
+/// Leave the CorelDRAW-compatible profile and restore the shortcut set selected before entry.
+pub(crate) fn restore_default_shortcut_profile(app: &mut VectorcraftApp) -> Result<(), String> {
+    let restore = app.ui.coreldraw_shortcut_restore.take().unwrap_or_else(|| PRESETS[0].to_string());
+    let name = app.ui.shortcut_sets.names(&BUILTINS).into_iter().find(|name| name == &restore).unwrap_or_else(|| PRESETS[0].to_string());
+    app.ui.shortcut_sets.select(&name, &BUILTINS).map_err(|e| e.to_string())?;
+    use_active_set(app);
+    Ok(())
 }
 
 /// Hands the set in use to the key stage, each Effect menu item's shortcut under the command its

@@ -924,6 +924,9 @@ pub struct UiState {
     /// The keyboard shortcut sets and which one is active (Edit › Keyboard Shortcuts).
     #[serde(default, with = "crate::keymap::stored::profiles")]
     pub shortcut_sets: craft::keymap::Profiles,
+    /// The active shortcut set before entering the CorelDRAW-compatible workspace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coreldraw_shortcut_restore: Option<String>,
     /// The shortcut keys of files from before [`Self::shortcut_sets`]: read once into it
     /// ([`Self::sanitized`]), never written.
     #[serde(flatten)]
@@ -1738,6 +1741,7 @@ impl Default for UiState {
             action_playback: Default::default(),
             action_playing: None,
             shortcut_sets: Default::default(),
+            coreldraw_shortcut_restore: None,
             legacy_shortcuts: LegacyShortcuts::default(),
             touch_workspace_restore: None,
             recent_files: vec![],
